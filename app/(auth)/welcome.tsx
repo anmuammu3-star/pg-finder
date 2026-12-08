@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { ArrowRight, Building2, Home, ShieldCheck, Sparkles } from 'lucide-react-native';
 import React from 'react';
@@ -35,7 +36,11 @@ export default function WelcomeRoleScreen() {
       >
         <View style={styles.hero}>
           <View style={styles.brandBadge}>
-            <Building2 size={24} color={Palette.white} />
+            <Image
+              source={require('@/assets/images/icon.png')}
+              style={styles.brandLogo}
+              contentFit="cover"
+            />
           </View>
           <Badge
             label="Smart Match • Verified Stays"
@@ -129,13 +134,16 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xl,
   },
   brandBadge: {
-    width: 52,
-    height: 52,
+    width: 60,
+    height: 60,
     borderRadius: Radius.lg,
+    overflow: 'hidden',
     backgroundColor: Palette.forest,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginBottom: 4,
+  },
+  brandLogo: {
+    width: '100%',
+    height: '100%',
   },
   title: {
     ...Typography.display,

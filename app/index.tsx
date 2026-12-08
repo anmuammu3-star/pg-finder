@@ -1,5 +1,5 @@
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Building2 } from 'lucide-react-native';
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Palette, Radius, Spacing } from '@/constants/theme';
@@ -10,8 +10,12 @@ export default function SplashRoute() {
       colors={[Palette.forest, Palette.forestDark]}
       style={styles.container}
     >
-      <View style={styles.logoCircle}>
-        <Building2 size={44} color={Palette.forest} strokeWidth={2.2} />
+      <View style={styles.logoFrame}>
+        <Image
+          source={require('@/assets/images/icon.png')}
+          style={styles.logoImage}
+          contentFit="cover"
+        />
       </View>
       <Text style={styles.brand}>PG Finder</Text>
       <Text style={styles.tagline}>Thoughtful stays, matched to your life.</Text>
@@ -31,14 +35,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: Spacing.xl,
   },
-  logoCircle: {
-    width: 88,
-    height: 88,
-    borderRadius: Radius.xl,
-    backgroundColor: Palette.white,
-    alignItems: 'center',
-    justifyContent: 'center',
+  logoFrame: {
+    width: 104,
+    height: 104,
+    borderRadius: Radius.xl + 4,
+    overflow: 'hidden',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.22)',
     marginBottom: Spacing.lg,
+  },
+  logoImage: {
+    width: '100%',
+    height: '100%',
   },
   brand: {
     fontSize: 32,
