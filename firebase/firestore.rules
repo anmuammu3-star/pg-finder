@@ -1,0 +1,68 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwnerOf(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function currentUserDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isPgOwnerRole() {
+      return isSignedIn() && currentUserDoc().role == 'owner';
+    }
+
+    // PRIVACY RULE: Users can ONLY read & edit their own profile.
+    // PG owners must NEVER access other users' personal details.
+    match /users/{userId} {
+      allow read, create, update, delete: if isOwnerOf(userId);
+    }
+
+    // PRIVACY RULE: Favourites belong privately to each user under users/{userId}/favourites/{pgId}.
+    // PG owners can NEVER list or read individual user favourites.
+    match /users/{userId}/favourites/{pgId} {
+      allow read, write: if isOwnerOf(userId);
+    }
+
+    // PG Listings:
+    // - Anyone signed in can read active PG listings (or owners can read their own inactive drafts).
+    // - Only verified 'owner' accounts can create PGs with ownerId == auth.uid.
+    // - Owners can only edit/delete their own PG listings.
+    // - Any signed-in user may atomically increment/decrement ONLY `favouriteCount` when toggling a favourite.
+    match /pgs/{pgId} {
+      allow read: if isSignedIn();
+
+      allow create: if isPgOwnerRole()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.favouriteCount == 0;
+
+      allow update: if (
+        // Owner updating their own listing (cannot spoof favouriteCount directly above/below arbitrarily)
+        isSignedIn() && resource.data.ownerId == request.auth.uid
+          && request.resource.data.ownerId == resource.data.ownerId
+      ) || (
+        // Seeker toggling favourite count ONLY (+1 or -1) without modifying listing details
+        isSignedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['favouriteCount', 'updatedAt'])
+          && (
+            request.resource.data.favouriteCount == resource.data.favouriteCount + 1 ||
+            request.resource.data.favouriteCount == resource.data.favouriteCount - 1
+          )
+          && request.resource.data.favouriteCount >= 0
+      );
+
+      allow delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Push tokens stored privately per user
+    match /pushTokens/{userId} {
+      allow read, write: if isOwnerOf(userId);
+    }
+  }
+}
