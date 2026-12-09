@@ -77,6 +77,10 @@ For live Firebase setup, see [FIREBASE_SETUP.md](./FIREBASE_SETUP.md).
 
 ## Android Build & Installation
 
+### Direct APK Download
+Download the prebuilt signed Android APK directly from this repository:
+- **[releases/PGFinder-v1.0.0.apk](./releases/PGFinder-v1.0.0.apk)** (`72.2 MB`, `arm64-v8a` & `x86_64`)
+
 ### Option A: EAS Build (Cloud APK)
 1. Install and authenticate EAS CLI:
    ```bash
